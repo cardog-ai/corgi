@@ -335,6 +335,25 @@ export class VINDecoder {
   }
 
   /**
+   * Keep only the best match for each element.
+   *
+   * PatternMatcher returns the matches of an element best first, so the first
+   * one with a value is the one to report.
+   *
+   * @param patterns - Array of pattern matches
+   * @returns One pattern match per element
+   */
+  private bestPatternPerElement(patterns: PatternMatch[]): PatternMatch[] {
+    const best = new Map<string, PatternMatch>();
+    for (const pattern of patterns) {
+      if (pattern.value && !best.has(pattern.element)) {
+        best.set(pattern.element, pattern);
+      }
+    }
+    return [...best.values()];
+  }
+
+  /**
    * Extract vehicle information from pattern matches
    *
    * @param patterns - Array of pattern matches
@@ -397,7 +416,7 @@ export class VINDecoder {
     let secondaryFuelType: string | undefined;
 
     // Extract other information from pattern matches
-    for (const pattern of patterns) {
+    for (const pattern of this.bestPatternPerElement(patterns)) {
       if (!pattern.value) continue;
 
       switch (pattern.element) {
@@ -505,7 +524,7 @@ export class VINDecoder {
     const info: EngineInfo = {};
     let hasEngineInfo = false;
 
-    for (const pattern of patterns) {
+    for (const pattern of this.bestPatternPerElement(patterns)) {
       if (!pattern.value) continue;
 
       switch (pattern.element) {
